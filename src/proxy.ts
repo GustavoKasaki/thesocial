@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-export const middleware = (req: NextRequest) => {
+export const proxy = (req: NextRequest) => {
   const token = req.cookies.get('auth_token')?.value // Obtém o token dos cookies
 
   const isAuthRoute = req.nextUrl.pathname.startsWith('/login')
