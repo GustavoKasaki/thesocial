@@ -3,15 +3,18 @@ import Image from 'next/image'
 import logo from '@/src/assets/logo.png'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useAuth } from '@/src/hooks/useAuth'
+import Footer from '@/src/components/Footer/Footer'
 
 const Login = () => {
   const router = useRouter()
+  const { login } = useAuth()
   const [errors, setErrors] = useState<{
     username?: string
     password?: string
   }>({})
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const username = form.get('username') as string
@@ -37,8 +40,27 @@ const Login = () => {
 
     // If no errors, proceed with login
     if (Object.keys(newErrors).length === 0) {
-      // TODO: replace with real auth call
-      console.log('submit', { username, password })
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        })
+
+        const data = await response.json()
+
+        if (response.ok) {
+          // Store user data (in production, use proper auth)
+          login(data.user)
+          router.push('/') // Redirect to home
+        } else {
+          setErrors({ password: data.error })
+        }
+      } catch (error) {
+        setErrors({ password: 'Login failed. Please try again.' })
+      }
     }
   }
 
@@ -135,11 +157,7 @@ const Login = () => {
             </form>
           </section>
 
-          <footer className="absolute bottom-0 left-0 w-full text-center py-2">
-            <p className="text-[14px] text-tertiary-500">
-              Made by Gustavo Kasaki
-            </p>
-          </footer>
+          <Footer />
         </div>
       </main>
     </div>
