@@ -1,12 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { mockUsers, MockUser } from '@/src/lib/mockUsers'
+import { prisma } from '@/src/lib/prisma'
+import bcrypt from 'bcryptjs'
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, email, password, name } = await request.json()
+    const { username, email, password, displayName } = await request.json()
 
-    // Check if username already exists
-    const existingUsername = mockUsers.find((u) => u.username === username)
+    // Log non-sensitive signup info for debugging in dev
+    try {
+      console.debug('Signup payload:', {
+        username,
+        email,
+        hasPassword: !!password
+      })
+    } catch {}
+
+    if (!username || !email || !password) {
+      return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+    }
+
+    const existingUsername = await prisma.user.findUnique({
+      where: { username }
+    })
     if (existingUsername) {
       return NextResponse.json(
         { error: 'Username already exists' },
@@ -14,8 +29,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check if email already exists
-    const existingEmail = mockUsers.find((u) => u.email === email)
+    const existingEmail = await prisma.user.findUnique({ where: { email } })
     if (existingEmail) {
       return NextResponse.json(
         { error: 'Email already exists' },
@@ -23,25 +37,35 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Create new user
-    const newUser: MockUser = {
-      id: (mockUsers.length + 1).toString(),
-      username,
-      name,
-      email,
-      password // In production, hash this
-    }
+    const hashed = await bcrypt.hash(password, 10)
 
-    // Add to mock users (in production, save to database)
-    mockUsers.push(newUser)
+    const newUser = await prisma.user.create({
+      data: {
+        username,
+        email,
+        password: hashed,
+        displayName: displayName || null
+      }
+    })
 
-    // Return user data (excluding password)
     const { password: _, ...userWithoutPassword } = newUser
     return NextResponse.json({ user: userWithoutPassword })
-  } catch (error) {
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  } catch (error: any) {
+    console.error('Signup error:', error)
+    // Handle Prisma unique constraint error
+    if (error && error.code === 'P2002') {
+      const target = error.meta?.target || []
+      return NextResponse.json(
+        { error: 'Unique constraint failed', target },
+        { status: 409 }
+      )
+    }
+
+    const body: any = { error: 'Internal server error' }
+    if (process.env.NODE_ENV !== 'production') {
+      body.details = String(error)
+      body.stack = error?.stack
+    }
+    return NextResponse.json(body, { status: 500 })
   }
 }

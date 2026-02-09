@@ -23,6 +23,7 @@ const SignUp = () => {
     const email = form.get('email') as string
     const password = form.get('password') as string
     const confirmPassword = form.get('confirm-password') as string
+    const displayName = form.get('displayName') as string
 
     const newErrors: {
       username?: string
@@ -67,7 +68,7 @@ const SignUp = () => {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ username, email, password, name })
+          body: JSON.stringify({ username, email, password, displayName })
         })
 
         const data = await response.json()
@@ -137,6 +138,14 @@ const SignUp = () => {
                   {errors.email && (
                     <p className="text-red-500 text-sm mt-1">{errors.email}</p>
                   )}
+                </div>
+                <div>
+                  <input
+                    name="displayName"
+                    type="text"
+                    placeholder="Full Name (optional)"
+                    className="mt-1 block w-full rounded border px-3 py-2 bg-gray-100"
+                  />
                 </div>
                 <div>
                   <input

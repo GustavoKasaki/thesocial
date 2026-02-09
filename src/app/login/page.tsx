@@ -1,9 +1,9 @@
 'use client'
 import Image from 'next/image'
-import logo from '@/src/assets/logo.png'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useAuth } from '@/src/hooks/useAuth'
+import logo from '@/src/assets/logo.png'
 import Footer from '@/src/components/Footer/Footer'
 
 const Login = () => {

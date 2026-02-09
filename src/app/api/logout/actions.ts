@@ -4,6 +4,9 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 export async function logout() {
-  ;(await cookies()).delete('user')
+  const cookieStore = await cookies()
+  cookieStore.delete('auth_token')
+  cookieStore.delete('displayName')
+  cookieStore.delete('usertype')
   redirect('/login')
 }
