@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs'
 export async function POST(request: NextRequest) {
   try {
     const { username, password } = await request.json()
+    const cleanUsername = username.trim()
 
     if (!username || !password) {
       return NextResponse.json(
@@ -13,7 +14,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const user = await prisma.user.findUnique({ where: { username } })
+    const user = await prisma.user.findUnique({
+      where: { username: cleanUsername }
+    })
 
     if (!user) {
       return NextResponse.json(

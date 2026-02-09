@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-export const proxy = (req: NextRequest) => {
-  const token = req.cookies.get('auth_token')?.value // Obtém o token dos cookies
+export const middleware = (req: NextRequest) => {
+  const token = req.cookies.get('user')?.value // Obtém o token dos cookies
 
   const isAuthRoute = req.nextUrl.pathname.startsWith('/login')
   const isProtectedRoute = req.nextUrl.pathname.startsWith('/dashboard')
@@ -18,4 +18,8 @@ export const proxy = (req: NextRequest) => {
   }
 
   return NextResponse.next() // Permite continuar a navegação normalmente
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/login', '/']
 }

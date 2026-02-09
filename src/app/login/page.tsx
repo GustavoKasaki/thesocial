@@ -54,7 +54,7 @@ const Login = () => {
         if (response.ok) {
           // Store user data (in production, use proper auth)
           login(data.user)
-          router.push('/') // Redirect to home
+          router.push('/dashboard') // Redirect to Dashboard after login
         } else {
           setErrors({ password: data.error })
         }
